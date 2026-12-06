@@ -1,14 +1,21 @@
-<svg id="gb26-elements" width="1760" height="380" viewBox="0 0 1760 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg id="gb26-elements" width="1900" height="380" viewBox="0 0 1900 380" fill="none" xmlns="http://www.w3.org/2000/svg">
 <!--
   Editable artwork sheet for all animated 2026 characters and props (used by js/2026/actors.js).
+  Style: flat shapes with a little grain, palette from assets/img/inspiration/christmas.webp (no glare/highlights).
   - Each top-level <g id="el-..."> is a template; its transform only positions it on this sheet and is dropped at runtime.
   - Origin of each template = anchor point used in the animation (man: bottom centre of the feet, sleigh: centre of the sleigh,
     snowman/mouse: ground, santa legs: window sill).
   - Parts with data-part="..." are animated. data-pivot="x y" is the rotation centre (template coordinates).
     Keep the part names, you may freely change shapes, colours and sizes.
+  - Everything inside <defs id="el-defs"> (patterns) is copied into the house SVG at runtime.
   After editing run:  node tools/embed-svgs.mjs   (needed for file:// use; over http the file is fetched directly)
 -->
-<rect id="sheet-bg" width="1760" height="380" fill="#2b1a12"/>
+<defs id="el-defs">
+  <pattern id="el-grain" width="16" height="16" patternUnits="userSpaceOnUse">
+    <g fill="#a99bff" opacity=".4"><circle cx="2" cy="3" r="1"/><circle cx="9" cy="2" r="1.2"/><circle cx="14" cy="7" r=".9"/><circle cx="5" cy="9" r="1.1"/><circle cx="11" cy="13" r="1"/><circle cx="1" cy="14" r=".8"/><circle cx="7" cy="15" r=".9"/></g>
+  </pattern>
+</defs>
+<rect id="sheet-bg" width="1900" height="380" fill="#2b1a12"/>
 
 <g id="el-man" transform="translate(170 330)">
   <g data-part="body">
@@ -34,10 +41,8 @@
     </g>
     <rect x="-53" y="-195" width="106" height="112" rx="32" fill="#803300"/>
     <rect x="-48" y="-190" width="96" height="102" rx="28" fill="#e0661a"/>
-    <circle cx="0" cy="-160" r="10" fill="#3b4dff" stroke="#803300" stroke-width="2.5"/>
-    <circle cx="-3" cy="-163" r="3" fill="#fff" opacity=".7"/>
-    <circle cx="0" cy="-130" r="10" fill="#3b4dff" stroke="#803300" stroke-width="2.5"/>
-    <circle cx="-3" cy="-133" r="3" fill="#fff" opacity=".7"/>
+    <circle cx="0" cy="-160" r="10" fill="#a99bff" stroke="#803300" stroke-width="2.5"/>
+    <circle cx="0" cy="-130" r="10" fill="#f59ad8" stroke="#803300" stroke-width="2.5"/>
     <path d="M-34 -104q8.5 -9 17 0t17 0t17 0t17 0" stroke="#fffaf0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
     <g data-part="head" data-pivot="0 -190">
       <circle cx="0" cy="-224" r="45" fill="#803300"/>
@@ -52,80 +57,110 @@
 </g>
 
 <g id="el-sleigh" transform="translate(560 300)">
-  <g data-part="deer" transform="translate(300 0)">
-    <g data-part="leg" data-pivot="-20 8" data-ph="0"><path d="M-20 8L-18 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <g data-part="leg" data-pivot="-10 8" data-ph="1"><path d="M-10 8L-8 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <g data-part="leg" data-pivot="16 8" data-ph="1"><path d="M16 8L18 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <g data-part="leg" data-pivot="26 8" data-ph="0"><path d="M26 8L28 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <ellipse cx="0" cy="0" rx="34" ry="16" fill="#b27a43"/>
-    <path d="M22 -6Q34 -22 40 -34" stroke="#b27a43" stroke-width="15" stroke-linecap="round"/>
-    <ellipse cx="46" cy="-34" rx="15" ry="10" fill="#b27a43" transform="rotate(18 46 -34)"/>
+  <!-- low-poly style reindeer from assets/img/inspiration/sleight.gif: brown body, red harness, grey antlers, lead deer with red nose -->
+  <g data-part="deer" transform="translate(430 0)">
+    <g data-part="leg" data-pivot="-22 8" data-ph="0"><path d="M-22 8L-26 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="-12 8" data-ph="1"><path d="M-12 8L-10 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="16 8" data-ph="1"><path d="M16 8L20 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="26 8" data-ph="0"><path d="M26 8L24 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <ellipse cx="0" cy="0" rx="36" ry="16" fill="#b57a45"/>
+    <path d="M22 -6Q34 -22 40 -34" stroke="#b57a45" stroke-width="15" stroke-linecap="round"/>
+    <path d="M14 -15Q22 -8 14 3" stroke="#d4203a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="46" cy="-34" rx="15" ry="10" fill="#b57a45" transform="rotate(18 46 -34)"/>
     <circle cx="44" cy="-39" r="2.6" fill="#2a1206"/>
-    <ellipse cx="36" cy="-44" rx="5" ry="8" fill="#8a5a2e" transform="rotate(-30 36 -44)"/>
-    <path d="M40 -46L34 -66M36 -58L26 -62M38 -54L48 -66M44 -58L52 -62" stroke="#f0d28a" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M40 -44L36 -64M37 -56L28 -60M40 -52L50 -64M44 -57L52 -60" stroke="#c8b8e0" stroke-width="3.4" stroke-linecap="round"/>
     <circle data-part="glow" cx="60" cy="-32" r="13" fill="#ff2a2a" opacity=".35"/>
     <circle cx="60" cy="-32" r="6.5" fill="#ff2a2a"/>
-    <path d="M-34 -4Q-46 -6 -44 6" stroke="#b27a43" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-36 -4Q-47 -6 -45 6" stroke="#b57a45" stroke-width="6" stroke-linecap="round"/>
   </g>
-  <g data-part="deer" transform="translate(200 0)">
-    <g data-part="leg" data-pivot="-20 8" data-ph="0"><path d="M-20 8L-18 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <g data-part="leg" data-pivot="-10 8" data-ph="1"><path d="M-10 8L-8 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <g data-part="leg" data-pivot="16 8" data-ph="1"><path d="M16 8L18 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <g data-part="leg" data-pivot="26 8" data-ph="0"><path d="M26 8L28 38" stroke="#6e3c18" stroke-width="7" stroke-linecap="round"/></g>
-    <ellipse cx="0" cy="0" rx="34" ry="16" fill="#b27a43"/>
-    <path d="M22 -6Q34 -22 40 -34" stroke="#b27a43" stroke-width="15" stroke-linecap="round"/>
-    <ellipse cx="46" cy="-34" rx="15" ry="10" fill="#b27a43" transform="rotate(18 46 -34)"/>
+  <g data-part="deer" transform="translate(340 0)">
+    <g data-part="leg" data-pivot="-22 8" data-ph="1"><path d="M-22 8L-26 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="-12 8" data-ph="0"><path d="M-12 8L-10 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="16 8" data-ph="0"><path d="M16 8L20 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="26 8" data-ph="1"><path d="M26 8L24 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <ellipse cx="0" cy="0" rx="36" ry="16" fill="#b57a45"/>
+    <path d="M22 -6Q34 -22 40 -34" stroke="#b57a45" stroke-width="15" stroke-linecap="round"/>
+    <path d="M14 -15Q22 -8 14 3" stroke="#d4203a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="46" cy="-34" rx="15" ry="10" fill="#b57a45" transform="rotate(18 46 -34)"/>
     <circle cx="44" cy="-39" r="2.6" fill="#2a1206"/>
-    <ellipse cx="36" cy="-44" rx="5" ry="8" fill="#8a5a2e" transform="rotate(-30 36 -44)"/>
-    <path d="M40 -46L34 -66M36 -58L26 -62M38 -54L48 -66M44 -58L52 -62" stroke="#f0d28a" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M40 -44L36 -64M37 -56L28 -60M40 -52L50 -64M44 -57L52 -60" stroke="#c8b8e0" stroke-width="3.4" stroke-linecap="round"/>
     <circle cx="60" cy="-32" r="4" fill="#2a1206"/>
-    <path d="M-34 -4Q-46 -6 -44 6" stroke="#b27a43" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-36 -4Q-47 -6 -45 6" stroke="#b57a45" stroke-width="6" stroke-linecap="round"/>
   </g>
-  <path d="M70 -6L170 -2M230 -2L266 -2" stroke="#ffcf3a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M-70 44Q-84 56 -66 56H66Q86 56 84 38Q82 28 72 32" stroke="#ffcf3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g data-part="deer" transform="translate(250 0)">
+    <g data-part="leg" data-pivot="-22 8" data-ph="0"><path d="M-22 8L-26 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="-12 8" data-ph="1"><path d="M-12 8L-10 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="16 8" data-ph="1"><path d="M16 8L20 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="26 8" data-ph="0"><path d="M26 8L24 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <ellipse cx="0" cy="0" rx="36" ry="16" fill="#b57a45"/>
+    <path d="M22 -6Q34 -22 40 -34" stroke="#b57a45" stroke-width="15" stroke-linecap="round"/>
+    <path d="M14 -15Q22 -8 14 3" stroke="#d4203a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="46" cy="-34" rx="15" ry="10" fill="#b57a45" transform="rotate(18 46 -34)"/>
+    <circle cx="44" cy="-39" r="2.6" fill="#2a1206"/>
+    <path d="M40 -44L36 -64M37 -56L28 -60M40 -52L50 -64M44 -57L52 -60" stroke="#c8b8e0" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="60" cy="-32" r="4" fill="#2a1206"/>
+    <path d="M-36 -4Q-47 -6 -45 6" stroke="#b57a45" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g data-part="deer" transform="translate(160 0)">
+    <g data-part="leg" data-pivot="-22 8" data-ph="1"><path d="M-22 8L-26 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="-12 8" data-ph="0"><path d="M-12 8L-10 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="16 8" data-ph="0"><path d="M16 8L20 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <g data-part="leg" data-pivot="26 8" data-ph="1"><path d="M26 8L24 40" stroke="#8a5a2e" stroke-width="7" stroke-linecap="round"/></g>
+    <ellipse cx="0" cy="0" rx="36" ry="16" fill="#b57a45"/>
+    <path d="M22 -6Q34 -22 40 -34" stroke="#b57a45" stroke-width="15" stroke-linecap="round"/>
+    <path d="M14 -15Q22 -8 14 3" stroke="#d4203a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="46" cy="-34" rx="15" ry="10" fill="#b57a45" transform="rotate(18 46 -34)"/>
+    <circle cx="44" cy="-39" r="2.6" fill="#2a1206"/>
+    <path d="M40 -44L36 -64M37 -56L28 -60M40 -52L50 -64M44 -57L52 -60" stroke="#c8b8e0" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="60" cy="-32" r="4" fill="#2a1206"/>
+    <path d="M-36 -4Q-47 -6 -45 6" stroke="#b57a45" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M60 -6L124 -3M196 -3L214 -3M286 -3L304 -3M376 -3L394 -3" stroke="#fff3e4" stroke-width="3" stroke-linecap="round"/>
+  <!-- sleigh: red body with cream rim, gold runner, sack -->
+  <path d="M-74 46Q-92 58 -70 58H66Q92 58 90 38Q88 26 74 32" stroke="#ffcf3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M-40 36V54M44 36V54" stroke="#ffcf3a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M-68 -8H72Q78 24 52 38H-44Q-64 32 -68 -8Z" fill="#e8262b" stroke="#7a1010" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M-68 -8H72" stroke="#ffcf3a" stroke-width="5" stroke-linecap="round"/>
-  <path d="M-68 -8Q-86 -28 -66 -40" stroke="#e8262b" stroke-width="8" stroke-linecap="round"/>
-  <path d="M-62 -6Q-80 -44 -44 -50Q-14 -48 -22 -6Z" fill="#a0642d" stroke="#5a2a10" stroke-width="3"/>
-  <rect x="-52" y="-58" width="18" height="16" fill="#3aa0ff" stroke="#fff" stroke-width="2"/>
-  <rect x="-30" y="-54" width="14" height="14" fill="#3ddc5c" stroke="#fff" stroke-width="2"/>
-  <path d="M-6 -4Q-12 -40 10 -44Q34 -40 28 -4Z" fill="#e8262b" stroke="#7a1010" stroke-width="3"/>
-  <path d="M-6 -16H28" stroke="#222" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="11" cy="-58" r="14" fill="#ffc9a0" stroke="#a0522d" stroke-width="2"/>
-  <path d="M-2 -54Q11 -22 26 -54Q11 -42 -2 -54Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
-  <path d="M-3 -64Q-6 -96 24 -88Q38 -86 26 -64Z" fill="#e8262b" stroke="#7a1010" stroke-width="3"/>
-  <rect x="-4" y="-68" width="32" height="9" rx="4" fill="#fff" stroke="#ddd"/>
-  <circle cx="30" cy="-88" r="6" fill="#fff" stroke="#ddd"/>
-  <circle cx="17" cy="-60" r="2" fill="#222"/>
-  <path d="M22 -30L100 -10" stroke="#e8262b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M-68 -8H72Q78 24 52 38H-44Q-64 32 -68 -8Z" fill="#d93a22"/>
+  <path d="M-68 -8H72" stroke="#fff3e4" stroke-width="7" stroke-linecap="round"/>
+  <path d="M-68 -8Q-88 -28 -66 -40" stroke="#d93a22" stroke-width="8" stroke-linecap="round"/>
+  <path d="M-62 -6Q-84 -46 -44 -52Q-12 -50 -22 -6Z" fill="#a0642d"/>
+  <rect x="-52" y="-62" width="18" height="16" fill="#a99bff"/>
+  <rect x="-30" y="-58" width="14" height="14" fill="#f59ad8"/>
+  <!-- Santa -->
+  <path d="M-6 -4Q-12 -40 10 -44Q34 -40 28 -4Z" fill="#ff4a1c"/>
+  <path d="M-6 -16H28" stroke="#3a1604" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="11" cy="-58" r="14" fill="#fde5d0"/>
+  <path d="M-2 -54Q11 -22 26 -54Q11 -42 -2 -54Z" fill="#fff3e4"/>
+  <path d="M-3 -64Q-6 -96 24 -88Q38 -86 26 -64Z" fill="#ff4a1c"/>
+  <rect x="-4" y="-68" width="32" height="9" rx="4" fill="#fff3e4"/>
+  <circle cx="30" cy="-88" r="6" fill="#fff3e4"/>
+  <circle cx="17" cy="-60" r="2" fill="#5a0f2e"/>
+  <path d="M22 -30L100 -10" stroke="#ff4a1c" stroke-width="8" stroke-linecap="round"/>
 </g>
 
-<g id="el-snowman" transform="translate(1090 330)">
-  <g data-part="armL" data-pivot="-22 -84">
-    <path d="M-22 -84L-62 -98M-52 -94L-60 -110" stroke="#7a4a1e" stroke-width="4" stroke-linecap="round"/>
+<g id="el-snowman" transform="translate(1230 330)">
+  <!-- flat, grainy snowman after assets/img/inspiration/christmas.webp: lavender beanie, carrot nose, maroon buttons -->
+  <g data-part="armL" data-pivot="-24 -88">
+    <path d="M-24 -88L-66 -104M-54 -99L-62 -116" stroke="#7a4a1e" stroke-width="4.5" stroke-linecap="round"/>
   </g>
-  <g data-part="armR" data-pivot="22 -84">
-    <path d="M22 -84L62 -98M52 -94L60 -110" stroke="#7a4a1e" stroke-width="4" stroke-linecap="round"/>
+  <g data-part="armR" data-pivot="24 -88">
+    <path d="M24 -88L66 -104M54 -99L62 -116" stroke="#7a4a1e" stroke-width="4.5" stroke-linecap="round"/>
   </g>
-  <circle cx="0" cy="-34" r="34" fill="#fff" stroke="#9fb6d3" stroke-width="2.5"/>
-  <circle cx="0" cy="-82" r="26" fill="#fff" stroke="#9fb6d3" stroke-width="2.5"/>
-  <circle cx="0" cy="-118" r="19" fill="#fff" stroke="#9fb6d3" stroke-width="2.5"/>
-  <circle cx="0" cy="-92" r="3" fill="#222"/><circle cx="0" cy="-78" r="3" fill="#222"/><circle cx="0" cy="-64" r="3" fill="#222"/>
-  <path d="M-20 -103Q0 -96 20 -103L18 -96Q0 -90 -18 -96Z" fill="#e8262b"/>
-  <path d="M10 -100L20 -80L12 -78L6 -96Z" fill="#e8262b"/>
-  <g data-part="head">
-    <circle cx="-7" cy="-122" r="2.8" fill="#222"/><circle cx="7" cy="-122" r="2.8" fill="#222"/>
-    <path d="M0 -118L22 -113L0 -109Z" fill="#ff8a1f"/>
-    <g data-part="hat" data-pivot="0 -141">
-      <rect x="-26" y="-141" width="52" height="8" rx="3" fill="#1a1a1a"/>
-      <rect x="-15" y="-170" width="30" height="32" fill="#1a1a1a"/>
-      <rect x="-15" y="-148" width="30" height="8" fill="#e8262b"/>
+  <circle cx="0" cy="-36" r="38" fill="#fff3e4"/><circle cx="0" cy="-36" r="38" fill="url(#el-grain)"/>
+  <circle cx="0" cy="-88" r="29" fill="#fff3e4"/><circle cx="0" cy="-88" r="29" fill="url(#el-grain)"/>
+  <circle cx="0" cy="-96" r="3.4" fill="#5a0f2e"/><circle cx="0" cy="-80" r="3.4" fill="#5a0f2e"/><circle cx="0" cy="-64" r="3.4" fill="#5a0f2e"/>
+  <g data-part="head" data-pivot="0 -126">
+    <circle cx="0" cy="-128" r="22" fill="#fff3e4"/><circle cx="0" cy="-128" r="22" fill="url(#el-grain)"/>
+    <circle cx="-8" cy="-132" r="3.2" fill="#5a0f2e"/><circle cx="8" cy="-132" r="3.2" fill="#5a0f2e"/>
+    <path d="M2 -126L34 -119L2 -112Z" fill="#ff4a1c"/>
+    <path d="M-9 -118Q0 -111 9 -118" stroke="#5a0f2e" stroke-width="2.4" stroke-linecap="round"/>
+    <g data-part="hat" data-pivot="0 -146">
+      <path d="M-22 -142Q-22 -174 0 -174Q22 -174 22 -142Z" fill="#a99bff"/>
+      <rect x="-25" y="-148" width="50" height="12" rx="6" fill="#c9bfff"/>
     </g>
   </g>
 </g>
 
-<g id="el-mouse" transform="translate(1290 330)">
+<g id="el-mouse" transform="translate(1430 330)">
   <path d="M-14 -9Q-30 -2 -38 -16Q-44 -22 -34 -26" stroke="#ff9ab5" stroke-width="2.6" stroke-linecap="round"/>
   <g data-part="leg" data-pivot="-6 -4"><path d="M-6 -4L-6 1" stroke="#6c7078" stroke-width="3.5" stroke-linecap="round"/></g>
   <g data-part="leg" data-pivot="8 -4"><path d="M8 -4L8 1" stroke="#6c7078" stroke-width="3.5" stroke-linecap="round"/></g>
@@ -138,23 +173,24 @@
   </g>
 </g>
 
-<g id="el-legs" transform="translate(1450 340)">
+<g id="el-legs" transform="translate(1590 340)">
   <g data-part="legL" data-pivot="-20 0">
-    <rect x="-34" y="-96" width="28" height="100" fill="#e8262b" stroke="#7a1010" stroke-width="2.5"/>
-    <rect x="-38" y="-106" width="36" height="14" rx="6" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
-    <rect x="-34" y="-136" width="28" height="30" rx="4" fill="#1a1a1a"/>
-    <rect x="-50" y="-136" width="24" height="16" rx="8" fill="#1a1a1a"/>
+    <rect x="-34" y="-96" width="28" height="100" fill="#ff4a1c"/>
+    <rect x="-38" y="-106" width="36" height="14" rx="6" fill="#fff3e4"/>
+    <rect x="-34" y="-136" width="28" height="30" rx="4" fill="#5a0f2e"/>
+    <rect x="-50" y="-136" width="24" height="16" rx="8" fill="#5a0f2e"/>
   </g>
   <g data-part="legR" data-pivot="20 0">
-    <rect x="6" y="-96" width="28" height="100" fill="#e8262b" stroke="#7a1010" stroke-width="2.5"/>
-    <rect x="2" y="-106" width="36" height="14" rx="6" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
-    <rect x="6" y="-136" width="28" height="30" rx="4" fill="#1a1a1a"/>
-    <rect x="26" y="-136" width="24" height="16" rx="8" fill="#1a1a1a"/>
+    <rect x="6" y="-96" width="28" height="100" fill="#ff4a1c"/>
+    <rect x="2" y="-106" width="36" height="14" rx="6" fill="#fff3e4"/>
+    <rect x="6" y="-136" width="28" height="30" rx="4" fill="#5a0f2e"/>
+    <rect x="26" y="-136" width="24" height="16" rx="8" fill="#5a0f2e"/>
   </g>
 </g>
 
-<g id="el-cane" transform="translate(1620 330)" style="color:#e8262b">
-  <path d="M0 34V4Q0 -10 12 -10Q24 -10 24 2" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M0 34V4Q0 -10 12 -10Q24 -10 24 2" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<!-- thick candy cane like the inspiration: cream body, coloured stripes (colour = CSS "color") -->
+<g id="el-cane" transform="translate(1740 330)" style="color:#ff4a1c">
+  <path d="M2 40V8Q2 -14 20 -14Q38 -14 38 6" stroke="#fff3e4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2 36V8Q2 -14 20 -14Q38 -14 38 6" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-dasharray="8 11" stroke-dashoffset="2"/>
 </g>
 </svg>

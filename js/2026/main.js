@@ -48,7 +48,7 @@
         return new DOMParser().parseFromString(text || embedded, 'image/svg+xml').documentElement;
     }
 
-    let pieces = [], candy = [], icing = [], frost = [], meds = [], flakes = [], candyCenters = [], icingPts = [];
+    let pieces = [], candy = [], icing = [], frost = [], meds = [], flakes = [];
 
     function collect() {
         const q = (s) => [...GB.root.querySelectorAll(s)];
@@ -69,7 +69,6 @@
     const dist = (p) => { const b = p.getBBox(); return Math.hypot(b.x + b.width / 2 - W / 2, b.y + b.height / 2 - H / 2); };
     function hideAll() {
         pieces.forEach((p) => p.setAttribute('opacity', 0));
-        GB.root.querySelector('#wall-speck').setAttribute('opacity', 0);
         GB.root.querySelector('#icing-shadow').setAttribute('opacity', 0);
         icing.forEach((p) => { p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 2'; p.style.strokeDashoffset = 1; });
         frost.forEach((f) => { f.style.transformBox = 'fill-box'; f.style.transformOrigin = '50% 0'; f.style.transform = 'scaleY(0)'; });
@@ -89,10 +88,9 @@
         const candyOrder = candy.map((c, i) => [i, c.getBBox().x + c.getBBox().y * .3]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
         const cRank = []; candyOrder.forEach((idx, r) => { cRank[idx] = r; });
 
-        const speck = GB.root.querySelector('#wall-speck'), shadow = GB.root.querySelector('#icing-shadow'), pearls = GB.root.querySelector('#pearls');
+        const shadow = GB.root.querySelector('#icing-shadow'), pearls = GB.root.querySelector('#pearls');
         await Promise.all([
             GB.stagger(pieces, { each: 9, dur: 700, order: rank }, (p, e) => p.setAttribute('opacity', e)),
-            GB.tween(1800, (e) => speck.setAttribute('opacity', e), { delay: 500 }),
             GB.tween(1000, (e) => shadow.setAttribute('opacity', e), { delay: 1500 }),
             GB.stagger(icing, { each: 16, dur: 800, order: icRank, delay: 1400 }, (p, e) => { p.style.strokeDashoffset = 1 - e; }),
             GB.stagger(frost, { each: 380, dur: 1100, delay: 2800, ease: E.out }, (f, e) => { f.style.transform = `scaleY(${e})`; }),
@@ -111,7 +109,7 @@
         GB.transition = true;
         const yOrder = pieces.map((p, i) => [i, p.getBBox().y]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
         const rank = []; yOrder.forEach((idx, r) => { rank[idx] = r; });
-        const speck = GB.root.querySelector('#wall-speck'), shadow = GB.root.querySelector('#icing-shadow'), pearls = GB.root.querySelector('#pearls');
+        const shadow = GB.root.querySelector('#icing-shadow'), pearls = GB.root.querySelector('#pearls');
         GB.windows.forEach((w) => { w.level = 0; });
         icing.forEach((p) => { p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 2'; });
         await Promise.all([
@@ -122,7 +120,7 @@
             GB.tween(800, (e) => shadow.setAttribute('opacity', 1 - e), { delay: 600 }),
             GB.stagger(frost, { each: 100, dur: 600, delay: 400 }, (f, e) => { f.style.transformBox = 'fill-box'; f.style.transformOrigin = '50% 0'; f.style.transform = `scaleY(${1 - e})`; }),
             GB.stagger(pieces, { each: 7, dur: 500, order: rank, delay: 900 }, (p, e) => p.setAttribute('opacity', 1 - e)),
-            GB.tween(1200, (e) => speck.setAttribute('opacity', 1 - e), { delay: 900 })
+            GB.tween(900, (e) => GB.windows.forEach((w) => w.mull.setAttribute('opacity', 1 - e)), { delay: 500 })
         ]);
         await GB.sleep(600);
     }
@@ -147,7 +145,7 @@
     const plate = {};
     function initPlate() {
         plate.g = GB.root.querySelector('#plate'); plate.wipe = GB.root.querySelector('#plate-wipe');
-        plate.text = GB.root.querySelector('#plate-text'); plate.shine = GB.root.querySelector('#plate-shine');
+        plate.text = GB.root.querySelector('#plate-text');
         plate.frieze = GB.root.querySelector('#candy-frieze');
         const deco = GB.root.querySelector('#plate-deco');
         const midY = (x) => 90 + (x - 62) / 1414 * 22;
@@ -161,9 +159,7 @@
         plate.text.textContent = str;
         plate.g.setAttribute('opacity', 1);
         await GB.tween(1300, setWipe, { ease: E.sine });
-        plateShine();
     }
-    function plateShine() { GB.tween(1500, (e) => plate.shine.setAttribute('x', GB.lerp(-120, 1700, e))); }
     async function plateOut() {
         await GB.tween(1000, (e) => setWipe(1 - e), { ease: E.sine });
         plate.g.setAttribute('opacity', 0);
@@ -175,7 +171,6 @@
         while (performance.now() < end) {
             await sceneSleep(Math.min(5200, Math.max(50, end - performance.now())));
             if (skipCtx.aborted) break;
-            if (performance.now() < end - 800) plateShine();
         }
         await plateOut();
     }
@@ -229,20 +224,13 @@
     }
     async function rebake() { await outro(); GB.setPalette(GB.pick(GB.palettes)); await intro(); }
 
-    // ---------- idle life: window candles, snow, spinning peppermints, glints ----------
+    // ---------- idle life: window candles, snow, spinning peppermints ----------
     function initSnow() {
         const g = GB.layers.snow;
         for (let i = 0; i < GB.cfg.snowflakes; i++) {
             flakes.push({ el: el('circle', { r: rand(1.4, 3.6), fill: '#fff', opacity: rand(.55, .95) }, g), x: rand(0, W), y: rand(0, H), vy: rand(.02, .06), sw: rand(6, 22), sf: rand(.0006, .0016), ph: rand(0, 6.28) });
         }
     }
-    function cacheGlintPoints() {
-        candyCenters = candy.map((c) => { const b = c.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2]; });
-        icingPts = icing.map((p) => { try { return [p, p.getTotalLength()]; } catch (e) { return null; } }).filter((x) => x && x[1] > 30);
-    }
-    const glints = [];
-    function initGlints() { for (let i = 0; i < 10; i++) glints.push({ el: el('path', { d: GB.star4, fill: '#fff', opacity: 0 }, GB.layers.snow), t: 1, x: 0, y: 0, sc: 1 }); }
-    let nextGlint = 0;
     GB.spin = 1;
 
     function startIdle() {
@@ -259,21 +247,6 @@
             for (const f of flakes) {
                 f.y += f.vy * dt; if (f.y > H + 6) { f.y = -6; f.x = rand(0, W); }
                 f.el.setAttribute('cx', (f.x + Math.sin(now * f.sf + f.ph) * f.sw).toFixed(1)); f.el.setAttribute('cy', f.y.toFixed(1));
-            }
-            if (now > nextGlint && candyCenters.length && !GB.transition) {
-                nextGlint = now + rand(90, 240);
-                const gl = glints.find((x) => x.t >= 1);
-                if (gl) {
-                    if (Math.random() < .6) { const c = GB.pick(candyCenters); gl.x = c[0]; gl.y = c[1]; }
-                    else { const [p, len] = GB.pick(icingPts); const pt = p.getPointAtLength(Math.random() * len); gl.x = pt.x; gl.y = pt.y; }
-                    gl.t = 0; gl.sc = rand(.7, 1.5);
-                }
-            }
-            for (const gl of glints) {
-                if (gl.t >= 1) continue;
-                gl.t += dt / 700;
-                const k = Math.sin(Math.PI * Math.min(gl.t, 1));
-                GB.tf(gl.el, gl.x, gl.y, gl.t * 70, gl.sc * k * 1.6); gl.el.setAttribute('opacity', gl.t >= 1 ? 0 : 1);
             }
         });
     }
@@ -353,7 +326,7 @@
 
         collect();
         GB.setPalette(GB.pick(GB.palettes));
-        initPlate(); initSnow(); initGlints();
+        initPlate(); initSnow();
         hideAll();
         setupCalibration();
         setupKeys();

@@ -7,6 +7,12 @@
 
     /** Clone template `id` from the elements sheet into `parent` (its sheet position is dropped). */
     GB.tpl = (id, parent) => {
+        if (!GB.defsCopied) {
+            // patterns/gradients of the elements sheet must live in the house document to be referenced
+            const defs = GB.root.querySelector('defs');
+            GB.elementsDoc.querySelectorAll('#el-defs > *').forEach((n) => defs.appendChild(document.importNode(n, true)));
+            GB.defsCopied = true;
+        }
         const src = GB.elementsDoc.querySelector(`#${id}`);
         if (!src) throw new Error(`elements26.svg has no #${id}`);
         const node = document.importNode(src, true);

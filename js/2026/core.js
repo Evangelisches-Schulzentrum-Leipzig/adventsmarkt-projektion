@@ -119,13 +119,17 @@
     GB.abortAll = () => GB.running.forEach((c) => { c.aborted = true; });
 
     // ---------- candy colours ----------
+    // Palettes follow assets/img/inspiration/christmas.webp: red-orange, pink, lavender, cream, plus a green.
+    // k = candy colours --k0..--k4 (k0 also paints peppermints and stripes), frost = icing/outline colour.
     GB.palettes = [
-        { name: 'Klassik', k: ['#ff3b3b', '#ff8fc8', '#3ddc5c', '#ffd23a', '#3aa0ff'], frost: '#fffaf0' },
-        { name: 'Weihnacht', k: ['#e8262b', '#3ddc5c', '#fffaf0', '#ffd23a', '#ff6a3d'], frost: '#fffdf5' },
+        { name: 'Inspiration', k: ['#ff4a1c', '#f59ad8', '#a99bff', '#fde5d0', '#27b387'], frost: '#fff3e4' },
+        { name: 'Weihnacht', k: ['#e8262b', '#27b387', '#fde5d0', '#ffd23a', '#ff6a3d'], frost: '#fffdf5' },
         { name: 'Zuckerwatte', k: ['#ff7ad0', '#7ad7ff', '#fff27a', '#b99bff', '#7affb5'], frost: '#fff5fb' },
-        { name: 'Eisblau', k: ['#3aa0ff', '#8be3ff', '#fffaf0', '#b99bff', '#38e0c8'], frost: '#f2fbff' },
-        { name: 'Bunt', k: ['#ff3b3b', '#ffae1a', '#3ddc5c', '#2fb8ff', '#d65cff'], frost: '#fffaf0' }
+        { name: 'Lavendel', k: ['#a99bff', '#f59ad8', '#fde5d0', '#ff4a1c', '#7ad7ff'], frost: '#f6f0ff' },
+        { name: 'Bunt', k: ['#ff3b3b', '#ffae1a', '#3ddc5c', '#2fb8ff', '#d65cff'], frost: '#fff3e4' }
     ];
+    // main.js still calls this (the sparkle feature it fed was removed)
+    window.cacheGlintPoints = () => {};
     GB.setPalette = (p) => {
         p.k.forEach((c, i) => GB.root.style.setProperty(`--k${i}`, c));
         GB.root.style.setProperty('--frost', p.frost);

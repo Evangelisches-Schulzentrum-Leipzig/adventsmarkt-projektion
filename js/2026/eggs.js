@@ -94,13 +94,12 @@
 
     // ---------- 4. Santa's sleigh with Rudolph ----------
     eggs.sleigh = async (ctx) => {
-        const toRight = Math.random() < .5, s = .85, dur = 9500;
-        const g = ctx.g(), tail = ctx.g();
+        const toRight = Math.random() < .5, s = 1.25, dur = 10500;
+        const g = ctx.g();
         const sl = GB.makeSleigh(g);
-        const x0 = toRight ? -400 * s : W + 400 * s, x1 = toRight ? W + 140 : -140;
-        const baseY = rand(90, 150);
-        const sparks = [];
-        let nextSpark = 0;
+        // the team of four extends ~490 units in front of the sleigh
+        const x0 = toRight ? -520 * s : W + 520 * s, x1 = toRight ? W + 110 : -110;
+        const baseY = rand(190, 250);
         await ctx.tween(dur, (e, p) => {
             const t = p * dur;
             const x = GB.lerp(x0, x1, p), y = baseY + 26 * Math.sin(t * .0016);
@@ -110,17 +109,6 @@
                 d.legs.forEach((l) => l.lg.setAttribute('transform', `rotate(${34 * Math.sin(t * .014 + l.ph * Math.PI)} ${l.lx} ${l.ly})`));
                 if (d.glow) d.glow.setAttribute('opacity', .3 + .25 * Math.sin(t * .012));
             });
-            if (t > nextSpark) {
-                nextSpark = t + 55;
-                const sp = el('path', { d: GB.star4, fill: GB.pick(['#fff', '#ffe14a', '#ffb347', paletteColor()]) }, tail);
-                sparks.push({ el: sp, x: x - dir * 80 * s + rand(-10, 10), y: y + rand(-10, 50) * s, born: t, sc: rand(.6, 1.6) });
-            }
-            for (let i = sparks.length - 1; i >= 0; i--) {
-                const k = sparks[i], a = (t - k.born) / 1100;
-                if (a >= 1) { k.el.remove(); sparks.splice(i, 1); continue; }
-                GB.tf(k.el, k.x, k.y + a * 40, a * 120, k.sc * (1 - a * .5));
-                k.el.setAttribute('opacity', 1 - a);
-            }
         }, { ease: E.linear });
     };
 
@@ -183,7 +171,7 @@
             const type = GB.pick(['cane', 'gum', 'gum', 'sprinkle', 'star', 'sprinkle']);
             const col = paletteColor();
             if (type === 'cane') GB.candyCane(g, col);
-            else if (type === 'gum') { el('circle', { r: 9, fill: col, stroke: '#fff', 'stroke-opacity': .6, 'stroke-width': 2 }, g); el('ellipse', { cx: -3, cy: -3, rx: 3.5, ry: 2, fill: '#fff', opacity: .6 }, g); }
+            else if (type === 'gum') el('circle', { r: 9, fill: col, stroke: '#4a2008', 'stroke-opacity': .3, 'stroke-width': 1.6 }, g);
             else if (type === 'star') GB.cookieStar(g, 12, col);
             else GB.sprinkle(g, col);
             items.push({ g, x: rand(10, W - 10), delay: rand(0, 4200), vy: rand(.16, .34), rot: rand(0, 360), vr: rand(-.25, .25), sw: rand(8, 30), sf: rand(.001, .003), sc: rand(.9, 1.7) });
@@ -221,13 +209,13 @@
         const w = GB.pick(GB.windows.filter((x) => !x.upper));
         const g = ctx.g();
         const sm = GB.makeSnowman(g);
-        const s = 1.25, x = w.cx, y = 824;
+        const s = 1.6, x = w.cx, y = 824;
         await ctx.tween(900, (e) => GB.tf(g, x, y, 0, s * Math.max(e, 0), s * Math.max(e, 0)), { ease: E.bounce });
         await ctx.tween(4200, (e, p) => {
             const a = Math.sin(p * Math.PI * 2 * 4);
             GB.rotPart(sm.arms[1], -40 - 22 * a);
             const tip = p > .55 && p < .8 ? -18 * Math.sin((p - .55) / .25 * Math.PI) : 0;
-            sm.hat.setAttribute('transform', `rotate(${tip} 0 -141) translate(0 ${tip ? -6 : 0})`);
+            GB.rotPart(sm.hat, tip);
         }, { ease: E.linear });
         await ctx.tween(700, (e) => GB.tf(g, x, y, 0, s * (1 + .2 * e), s * (1 - e)), { ease: E.in });
     };

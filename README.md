@@ -18,10 +18,13 @@ overlay from 2025 is reused. Optional parameters: `?res=2048` (lower render size
 
 - **Artwork** (all editable):
   - `assets/img/gingerbread26.svg` – the house, generated from `assets/img/outline26.svg` with `node tools/build-gingerbread26.mjs`
-    (piece groups, colours and candy placement are at the top of that generator). Colours/palettes live in the `<style>` block of the SVG
-    and in `GB.palettes` (`js/2026/core.js`). The generator overwrites the SVG – after editing it by hand, don't re-run the generator.
-  - `assets/img/elements26.svg` – sheet with every animated character/prop (gingerbread man, sleigh + Rudolph, snowman, mouse, Santa's legs,
-    candy cane). Edit it in any SVG editor; keep the `id="el-…"` and `data-part` / `data-pivot` names, shapes and colours are free.
+    (piece groups, colours and candy placement are at the top of that generator; `tools/geom.mjs` has the geometry helpers).
+    The walls use the tile from `assets/img/gingerbread-texture.svg`; the palette follows `assets/img/inspiration/christmas.webp`.
+    Windows are flat single-colour glass (`--win` in the SVG `<style>`); decorations inside a window share the window's own
+    coordinate frame, so they follow its lean. Candy colours: `GB.palettes` (`js/2026/core.js`). The generator overwrites the SVG –
+    after editing it by hand, don't re-run the generator.
+  - `assets/img/elements26.svg` – sheet with every animated character/prop (gingerbread man, sleigh + four reindeer, snowman, mouse,
+    Santa's legs, candy cane). Edit it in any SVG editor; keep the `id="el-…"` and `data-part` / `data-pivot` names, shapes and colours are free.
   - After hand edits run `node tools/embed-svgs.mjs` (updates `js/2026/svgs.js`, needed for `file://`; over http the SVGs are fetched directly).
 - **Scenes** (loop): sweets → "Frohe Weihnachten" → sweets → "35 Jahre Jubiläum" (peppermints turn into "3" "5",
   gingerbread men greet from the plinth). Texts and timings: `GB.cfg` in `js/2026/core.js`.
