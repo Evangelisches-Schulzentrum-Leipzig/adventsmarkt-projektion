@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Gingerbread texture</title>
+  <defs>
+    <!-- Soft blotchy browning (dark) -->
+    <filter id="mottleDark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .27  0 0 0 0 .06  1.5 0 0 0 -.5"/>
+    </filter>
+
+    <!-- Soft blotchy pale patches (lighter, sugary areas) -->
+    <filter id="mottleLight" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.008" numOctaves="3" seed="19" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .98  0 0 0 0 .60  0 0 0 0 .26  1.2 0 0 0 -.55"/>
+    </filter>
+
+    <!-- Dough drag marks: noise stretched along one axis (rotated by the group) -->
+    <filter id="streaks" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.010 0.12" numOctaves="3" seed="8"/>
+      <feColorMatrix values="0 0 0 0 .30  0 0 0 0 .17  0 0 0 0 .08  0 0 0 0 0  4 0 0 0 -2.0"/>
+    </filter>
+
+    <!-- Crumbly relief: noise used as a height map, lit from the top-left -->
+    <filter id="relief" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.08" numOctaves="5" seed="3" stitchTiles="stitch" result="n"/>
+      <feDiffuseLighting in="n" surfaceScale="3.6" diffuseConstant="1" lighting-color="#ffffff">
+        <feDistantLight azimuth="225" elevation="36"/>
+      </feDiffuseLighting>
+    </filter>
+
+    <!-- Fine relief for small crumbs -->
+    <filter id="reliefFine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="3" seed="14" stitchTiles="stitch" result="n"/>
+      <feDiffuseLighting in="n" surfaceScale="1.8" diffuseConstant="1" lighting-color="#ffffff">
+        <feDistantLight azimuth="225" elevation="38"/>
+      </feDiffuseLighting>
+    </filter>
+
+    <!-- Light sugary crumb specks -->
+    <filter id="crumbs" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="3" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 .66  0 0 0 0 .36  9 0 0 0 -5.6"/>
+    </filter>
+
+    <!-- Tiny dark pores -->
+    <filter id="pores" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="11" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .09  0 0 0 0 .02  17 0 0 0 -13.2"/>
+    </filter>
+
+    <!-- Fine grain -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+
+    <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+      <stop offset="0" stop-color="#ffbe6e" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#5a2805" stop-opacity=".22"/>
+    </radialGradient>
+
+    <clipPath id="frame"><rect width="1024" height="1024"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)" style="isolation:isolate">
+    <!-- 1. baked ginger base -->
+    <rect width="1024" height="1024" fill="#c5772f"/>
+
+    <!-- 2. uneven browning and pale patches -->
+    <rect width="1024" height="1024" filter="url(#mottleDark)" style="mix-blend-mode:multiply"/>
+    <rect width="1024" height="1024" filter="url(#mottleLight)" opacity=".25" style="mix-blend-mode:screen"/>
+
+    <!-- 3. diagonal rolling-pin drag marks -->
+    <g transform="rotate(-35 512 512)">
+      <rect x="-500" y="-500" width="2024" height="2024" filter="url(#streaks)" opacity=".5" style="mix-blend-mode:multiply"/>
+    </g>
+
+    <!-- 4. relief (coarse + fine bumps) -->
+    <rect width="1024" height="1024" filter="url(#relief)" opacity=".65" style="mix-blend-mode:overlay"/>
+    <rect width="1024" height="1024" filter="url(#reliefFine)" opacity=".5" style="mix-blend-mode:overlay"/>
+
+    <!-- 5. sugary crumbs, pores, grain -->
+    <rect width="1024" height="1024" filter="url(#crumbs)" opacity=".55" style="mix-blend-mode:soft-light"/>
+    <rect width="1024" height="1024" filter="url(#pores)" opacity=".85"/>
+    <rect width="1024" height="1024" filter="url(#grain)" opacity=".18" style="mix-blend-mode:soft-light"/>
+
+    <!-- 6. baked-edge warmth -->
+    <rect width="1024" height="1024" fill="url(#vignette)"/>
+  </g>
+</svg>
