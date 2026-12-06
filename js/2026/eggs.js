@@ -10,11 +10,10 @@
     const put = (ctx, parent, node) => { parent.appendChild(node); ctx.els.push(node); return node; };
     const paletteColor = () => GB.pick(GB.palette.k);
 
-    // ---------- 1. gingerbread men peek out of the windows and wave ----------
+    // ---------- 1. a gingerbread man peeks out of a window and waves (one at a time, in 2-3 windows) ----------
     eggs.peekaboo = async (ctx) => {
-        const wins = GB.shuffle(GB.windows).slice(0, GB.irand(2, 4));
-        await Promise.all(wins.map(async (w, k) => {
-            await ctx.sleep(k * 650);
+        const wins = GB.shuffle(GB.windows).slice(0, GB.irand(2, 3));
+        for (const w of wins) {
             const g = put(ctx, w.slot, el('g'));
             const man = GB.makeMan(g);
             const s = Math.min(w.w * .92 / 250, w.upper ? .8 : .5);
@@ -31,15 +30,15 @@
             await ctx.sleep(300);
             await ctx.tween(520, (e) => man.place(0, GB.lerp(rest, hidden, e), s), { ease: E.in });
             g.remove();
-        }));
+            await ctx.sleep(500);
+        }
     };
 
     // ---------- 2. gingerbread man runs along the cornice ----------
     eggs.runner = async (ctx) => {
         const toRight = Math.random() < .5, s = .31, dur = 7200;
-        const g = ctx.g(), bg = ctx.g();
+        const g = ctx.g();
         const man = GB.makeMan(g);
-        const bub = GB.bubble(bg, ['Lauf, lauf, so schnell du kannst!', 'Ihr fangt mich nicht, ich bin der Lebkuchenmann!'], { size: 21 });
         const x0 = toRight ? -70 : W + 70, x1 = toRight ? W + 70 : -70;
         let ph = 0, last = 0;
         await ctx.tween(dur, (e, p) => {
@@ -48,58 +47,56 @@
             const sw = Math.sin(ph);
             man.pose({ lL: 42 * sw, lR: -42 * sw, aL: 50 * sw + 20, aR: -50 * sw - 20, by: -7 * Math.abs(sw), br: toRight ? 7 : -7 });
             man.place(x, corniceTop(Math.max(130, Math.min(1490, x))) + 6, s, !toRight);
-            const bx = GB.clamp(x, bub.bw / 2 + 16, W - bub.bw / 2 - 16);
-            GB.tf(bub, bx, corniceTop(bx) - 262 * s - 52);
-            bub.setAttribute('opacity', GB.clamp(Math.min(p * 12, (1 - p) * 12)));
         }, { ease: E.linear });
     };
 
-    // ---------- 3. someone bites a piece out of the house ----------
+    // ---------- 3. a bite is taken out of the edge of the house ----------
+    // Scalloped notch (overlapping circles) on the real facade edge, light "broken dough" rim, falling crumbs.
+    const leftEdgeX = (y) => (y < 545 ? 46 - (y - 197) * .077 : 18 - (y - 556) * .035);
+    const rightEdgeX = (y) => (y < 545 ? 1494 + (y - 169) * .016 : 1497 + (y - 566) * .012);
+    const biteSpots = () => {
+        const ys = [rand(230, 470), rand(610, 770)], sy = GB.pick(ys);
+        const tx = rand(260, 1280);
+        return GB.pick([
+            { x: rightEdgeX(sy) + 1, y: sy, nx: 1, ny: 0 },
+            { x: leftEdgeX(sy) - 1, y: sy, nx: -1, ny: 0 },
+            { x: tx, y: 7.5 + (tx - 3) * .01174, nx: -.012, ny: -1 }
+        ]);
+    };
     eggs.bite = async (ctx) => {
-        const spots = [
-            { x: 1522, y: 70, ax: 'v' }, { x: 16, y: 80, ax: 'v' }, { x: 1506, y: 830, ax: 'v' }, { x: 12, y: 430, ax: 'v' },
-            { x: 1520, y: 420, ax: 'v' }, { x: 770, y: 12, ax: 'h' }, { x: 380, y: 14, ax: 'h' }, { x: 1180, y: 18, ax: 'h' }
-        ];
-        const sp = GB.pick(spots);
-        const g = ctx.g();
+        const sp = biteSpots();
+        const tx = -sp.ny, ty = sp.nx;                 // tangent along the edge
+        const g = ctx.g(), rimG = el('g', {}, g), holeG = el('g', {}, g);
+        const n = GB.irand(4, 5), r0 = rand(24, 32);
         const holes = [];
-        for (let i = 0; i < 5; i++) {
-            const off = (i - 2) * 30 + rand(-6, 6);
-            const r = rand(22, 36);
-            const cx = sp.ax === 'v' ? sp.x + rand(-4, 4) : sp.x + off;
-            const cy = sp.ax === 'v' ? sp.y + off : sp.y + rand(-4, 4);
-            const rim = el('circle', { cx, cy, r: r + 5, fill: '#ffe0a8' }, g);
-            const hole = el('circle', { cx, cy, r, fill: '#000' }, g);
-            rim.setAttribute('opacity', 0); hole.setAttribute('opacity', 0);
+        for (let i = 0; i < n; i++) {
+            const r = r0 * rand(.85, 1.1);
+            const o = (i - (n - 1) / 2) * r0 * 1.15;
+            const cx = sp.x + tx * o - sp.nx * r * .18, cy = sp.y + ty * o - sp.ny * r * .18;
+            const rim = el('circle', { cx, cy, r: r + 4.5, fill: '#ffd9a0', opacity: 0 }, rimG);
+            const hole = el('circle', { cx, cy, r, fill: '#000', opacity: 0 }, holeG);
             holes.push({ rim, hole, cx, cy });
         }
-        const txt = el('text', { x: GB.clamp(sp.x, 150, W - 150), y: GB.clamp(sp.y + (sp.ax === 'h' ? 90 : 0), 70, H - 40), 'text-anchor': 'middle', 'font-family': 'Archivo Black', 'font-size': 46, fill: '#fff', stroke: '#803300', 'stroke-width': 7, 'paint-order': 'stroke', opacity: 0 }, ctx.g());
         const crumbs = [];
+        const fall = (c, now) => {
+            const t = now - c.born;
+            c.el.setAttribute('cx', c.x + c.vx * t); c.el.setAttribute('cy', c.y + c.vy * t + .00026 * t * t);
+            c.el.setAttribute('opacity', GB.clamp(1 - t / 1500));
+        };
         for (const h of holes) {
-            await ctx.sleep(380);
+            await ctx.sleep(170);
             h.rim.setAttribute('opacity', 1); h.hole.setAttribute('opacity', 1);
-            for (let i = 0; i < 6; i++) crumbs.push({ el: el('circle', { r: rand(2, 5), fill: GB.pick(['#c46a24', '#7a3512', '#f0b060']) }, ctx.g()), x: h.cx, y: h.cy, vx: rand(-.12, .12) + (sp.ax === 'v' ? (sp.x > W / 2 ? -.06 : .06) : 0), vy: rand(-.18, .02), born: performance.now() });
-            ctx.tween(520, (e) => { txt.setAttribute('opacity', e < .85 ? 1 : 1 - (e - .85) / .15); }, { ease: E.linear });
-            txt.textContent = Math.random() < .5 ? 'NOM!' : 'MAMPF!';
+            for (let i = 0; i < 7; i++) crumbs.push({ el: el('circle', { r: rand(1.6, 4.2), fill: GB.pick(['#c46a24', '#7a3512', '#f0b060', '#fffaf0']) }, ctx.g()), x: h.cx, y: h.cy, vx: rand(-.05, .05) + sp.nx * rand(0, .05), vy: rand(-.1, .03), born: performance.now() });
         }
-        await ctx.tween(5200, (e, p) => {
-            const now = performance.now();
-            for (const c of crumbs) {
-                const t = now - c.born;
-                c.el.setAttribute('cx', c.x + c.vx * t); c.el.setAttribute('cy', c.y + c.vy * t + .00026 * t * t);
-                c.el.setAttribute('opacity', GB.clamp(1 - t / 1500));
-            }
-        }, { ease: E.linear });
+        await ctx.tween(4600, () => { const now = performance.now(); crumbs.forEach((c) => fall(c, now)); }, { ease: E.linear });
         await ctx.tween(900, (e) => g.setAttribute('opacity', 1 - e), { ease: E.linear });
     };
 
     // ---------- 4. Santa's sleigh with Rudolph ----------
     eggs.sleigh = async (ctx) => {
         const toRight = Math.random() < .5, s = .85, dur = 9500;
-        const g = ctx.g(), tail = ctx.g(), bg = ctx.g();
+        const g = ctx.g(), tail = ctx.g();
         const sl = GB.makeSleigh(g);
-        const bub = GB.bubble(bg, ['Ho ho ho!'], { size: 30 });
-        bub.setAttribute('opacity', 0);
         const x0 = toRight ? -400 * s : W + 400 * s, x1 = toRight ? W + 140 : -140;
         const baseY = rand(90, 150);
         const sparks = [];
@@ -110,11 +107,9 @@
             const dir = toRight ? 1 : -1;
             GB.tf(g, x, y, -4 * dir * Math.cos(t * .0016), dir * s, s);
             sl.deer.forEach((d) => {
-                d.legs.forEach((l) => l.lg.setAttribute('transform', `translate(${l.lx} 8) rotate(${34 * Math.sin(t * .014 + l.ph * Math.PI)})`));
+                d.legs.forEach((l) => l.lg.setAttribute('transform', `rotate(${34 * Math.sin(t * .014 + l.ph * Math.PI)} ${l.lx} ${l.ly})`));
                 if (d.glow) d.glow.setAttribute('opacity', .3 + .25 * Math.sin(t * .012));
             });
-            GB.tf(bub, x + dir * 20 * s, y - 128 * s);
-            bub.setAttribute('opacity', p > .3 && p < .7 ? 1 : 0);
             if (t > nextSpark) {
                 nextSpark = t + 55;
                 const sp = el('path', { d: GB.star4, fill: GB.pick(['#fff', '#ffe14a', '#ffb347', paletteColor()]) }, tail);
@@ -205,50 +200,23 @@
         }, { ease: E.linear });
     };
 
-    // ---------- 7. the witch from Hänsel & Gretel ----------
-    eggs.witch = async (ctx) => {
-        const w = GB.pick(GB.windows.filter((x) => x.upper));
-        const g = put(ctx, w.slot, el('g'));
-        const witch = GB.makeWitch(g);
-        const s = Math.min(w.w / 105, 1.25), hidden = 220 * s, rest = 10 * s;
-        const bub = GB.bubble(ctx.g(), ['Knusper, knusper, Knäuschen,', 'wer knuspert an meinem Häuschen?'], { size: 22 });
-        GB.tf(bub, GB.clamp(w.cx, bub.bw / 2 + 12, W - bub.bw / 2 - 12), w.y - 76);
-        bub.setAttribute('opacity', 0);
-        w.tintColor = '#5dff6a'; w.tintA = .8;
-        await ctx.tween(800, (e) => GB.tf(witch.root, 0, GB.lerp(hidden, rest, e), 0, s), { ease: E.back });
-        bub.setAttribute('opacity', 1);
-        await ctx.tween(4600, (e, p) => {
-            witch.head.setAttribute('transform', `rotate(${6 * Math.sin(p * Math.PI * 2 * 6)} 0 -30)`);
-            GB.tf(witch.root, 0, rest + 4 * Math.sin(p * Math.PI * 2 * 6), 0, s);
-        }, { ease: E.linear });
-        bub.setAttribute('opacity', 0);
-        await ctx.tween(500, (e) => GB.tf(witch.root, 0, GB.lerp(rest, hidden, e), 0, s), { ease: E.in });
-        w.tintA = 0;
-        g.remove();
-    };
-
-    // ---------- 8. Santa stuck in a window ----------
+    // ---------- 7. Santa stuck in a window ----------
     eggs.santaLegs = async (ctx) => {
         const w = GB.pick(GB.windows.filter((x) => !x.upper));
         const g = put(ctx, w.slot, el('g'));
         const lg = GB.makeLegs(g);
         const s = Math.min(w.w / 110, 1);
-        const bub = GB.bubble(ctx.g(), ['Huch! Steckengeblieben!'], { size: 24 });
-        GB.tf(bub, GB.clamp(w.cx, bub.bw / 2 + 12, W - bub.bw / 2 - 12), w.y - 94);
-        bub.setAttribute('opacity', 0);
         await ctx.tween(650, (e) => GB.tf(g, 0, GB.lerp(170 * s, 6, e), 0, s), { ease: E.elastic });
-        bub.setAttribute('opacity', 1);
         await ctx.tween(4200, (e, p) => {
             const k = Math.sin(p * Math.PI * 2 * 6) * 16;
-            lg.legs[0].setAttribute('transform', `translate(-20 0) rotate(${k})`);
-            lg.legs[1].setAttribute('transform', `translate(20 0) rotate(${-k})`);
+            GB.rotPart(lg.legs[0], k);
+            GB.rotPart(lg.legs[1], -k);
         }, { ease: E.linear });
-        bub.setAttribute('opacity', 0);
         await ctx.tween(500, (e) => GB.tf(g, 0, GB.lerp(6, 190 * s, e), 0, s), { ease: E.in });
         g.remove();
     };
 
-    // ---------- 9. snowman builds himself on the plinth ----------
+    // ---------- 8. snowman builds himself on the plinth ----------
     eggs.snowman = async (ctx) => {
         const w = GB.pick(GB.windows.filter((x) => !x.upper));
         const g = ctx.g();
@@ -257,7 +225,7 @@
         await ctx.tween(900, (e) => GB.tf(g, x, y, 0, s * Math.max(e, 0), s * Math.max(e, 0)), { ease: E.bounce });
         await ctx.tween(4200, (e, p) => {
             const a = Math.sin(p * Math.PI * 2 * 4);
-            sm.arms[1].setAttribute('transform', `translate(22 -84) rotate(${-40 - 22 * a})`);
+            GB.rotPart(sm.arms[1], -40 - 22 * a);
             const tip = p > .55 && p < .8 ? -18 * Math.sin((p - .55) / .25 * Math.PI) : 0;
             sm.hat.setAttribute('transform', `rotate(${tip} 0 -141) translate(0 ${tip ? -6 : 0})`);
         }, { ease: E.linear });
@@ -271,7 +239,7 @@
         const stopX = rand(300, 1250), s = 1.5, y = 822;
         const run = (a, b, dur, flip) => ctx.tween(dur, (e, p) => {
             const x = GB.lerp(a, b, e);
-            m.legs.forEach((l, i) => l.setAttribute('transform', `translate(${i ? 8 : -6} -4) rotate(${30 * Math.sin(p * dur * .03 + i * Math.PI)})`));
+            m.legs.forEach((l, i) => GB.rotPart(l, 30 * Math.sin(p * dur * .03 + i * Math.PI)));
             GB.tf(g, x, y - Math.abs(Math.sin(p * dur * .03)) * 2, 0, flip ? -s : s, s);
         }, { ease: E.linear });
         await run(-60, stopX, 2400, false);
@@ -286,47 +254,6 @@
             crumbs.forEach((c) => { const t = now - c.born; c.el.setAttribute('cx', c.x + c.vx * t); c.el.setAttribute('cy', c.y + .0003 * t * t); c.el.setAttribute('opacity', GB.clamp(1 - t / 700)); });
         }, { ease: E.linear });
         await run(stopX, W + 80, 1500, false);
-    };
-
-    // ---------- 11. sprinkle fireworks + big 35 ----------
-    eggs.fireworks35 = async (ctx) => {
-        const root = ctx.g(), parts = [];
-        const burst = (x, y) => {
-            const col = [paletteColor(), paletteColor(), '#fff'];
-            for (let i = 0; i < 28; i++) {
-                const a = (i / 28) * Math.PI * 2 + rand(-.1, .1), v = rand(.08, .27);
-                const sp = el('g', {}, root);
-                GB.sprinkle(sp, GB.pick(col));
-                parts.push({ g: sp, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, born: performance.now(), r: rand(0, 360), vr: rand(-.4, .4) });
-            }
-        };
-        const text = el('text', { x: W / 2, y: 520, 'text-anchor': 'middle', 'font-family': 'Archivo Black', 'font-size': 330, fill: '#ffd23a', stroke: '#d4202a', 'stroke-width': 14, 'paint-order': 'stroke', 'stroke-linejoin': 'round', text: '35', opacity: 0 }, root);
-        const sparks = [];
-        const dur = 8200;
-        const bursts = [250, 700, 1250, 1800, 2400].map((t) => ({ t, done: false, x: rand(220, W - 220), y: rand(130, 400) }));
-        await ctx.tween(dur, (e, p) => {
-            const t = p * dur, now = performance.now();
-            bursts.forEach((b) => { if (!b.done && t > b.t) { b.done = true; burst(b.x, b.y); } });
-            for (let i = parts.length - 1; i >= 0; i--) {
-                const k = parts[i], a = now - k.born;
-                if (a > 1800) { k.g.remove(); parts.splice(i, 1); continue; }
-                GB.tf(k.g, k.x + k.vx * a, k.y + k.vy * a + .00011 * a * a, k.r + k.vr * a, 1.2);
-                k.g.setAttribute('opacity', GB.clamp((1800 - a) / 600));
-            }
-            const ta = GB.clamp((t - 1500) / 600), tb = GB.clamp((dur - t) / 800);
-            const sc = E.back(ta) * (1 + .04 * Math.sin(t * .008));
-            text.setAttribute('opacity', Math.min(ta, tb));
-            text.setAttribute('transform', `translate(${W / 2} 400) scale(${Math.max(sc, .001)}) translate(${-W / 2} -400)`);
-            if (ta > 0 && tb > 0 && Math.random() < .35) {
-                const sp = el('path', { d: GB.star4, fill: '#fff' }, root);
-                sparks.push({ el: sp, x: rand(W / 2 - 230, W / 2 + 230), y: rand(300, 540), born: t });
-            }
-            for (let i = sparks.length - 1; i >= 0; i--) {
-                const k = sparks[i], a = (t - k.born) / 700;
-                if (a >= 1) { k.el.remove(); sparks.splice(i, 1); continue; }
-                GB.tf(k.el, k.x, k.y, a * 90, Math.sin(a * Math.PI) * 2.2);
-            }
-        }, { ease: E.linear });
     };
 
     // ---------- Konami code: disco mode ----------
@@ -362,8 +289,11 @@
         rainCtx.done();
     };
 
-    GB.eggWeights = { peekaboo: 3, runner: 3, bite: 2, sleigh: 2, windowShow: 2, rain: 2, witch: 2, santaLegs: 2, snowman: 2, mouse: 2, fireworks35: 1 };
-    GB.eggKeys = { 1: 'peekaboo', 2: 'runner', 3: 'bite', 4: 'sleigh', 5: 'windowShow', 6: 'rain', 7: 'witch', 8: 'santaLegs', 9: 'snowman', 0: 'mouse', f: 'fireworks35', k: 'disco' };
+    GB.eggWeights = { peekaboo: 3, runner: 3, bite: 3, sleigh: 2, windowShow: 2, rain: 2, santaLegs: 2, snowman: 2, mouse: 2 };
+    GB.eggKeys = { 1: 'peekaboo', 2: 'runner', 3: 'bite', 4: 'sleigh', 5: 'windowShow', 6: 'rain', 7: 'santaLegs', 8: 'snowman', 9: 'mouse', k: 'disco' };
+
+    // A re-bake (GB.transition) ends any running egg so no character is left standing in a darkened window
+    GB.every(() => { if (GB.transition && GB.running.size) GB.abortAll(); });
 
     GB.eggCount = 0;
     GB.runEgg = async (name) => {
@@ -388,18 +318,23 @@
         let prev = -1;
         const g = el('g', { opacity: 0 }, GB.layers.actors);
         const man = GB.makeMan(g);
+        // sleeps in short steps and returns early when a re-bake (GB.transition) starts
+        const wait = async (ms) => { const end = performance.now() + ms; while (performance.now() < end && !GB.transition) await GB.sleep(100); };
         while (true) {
+            while (GB.transition) await GB.sleep(300);
             let i; do { i = Math.floor(Math.random() * GB.hiddenSpots.length); } while (i === prev); prev = i;
             const [x, y] = GB.hiddenSpots[i], s = .19, flip = Math.random() < .5;
             man.place(x, y, s, flip);
             const wave = (dur) => GB.tween(dur, (e, p) => man.pose({ aR: -115 + 25 * Math.sin(p * Math.PI * 2 * 4), h: 6 * Math.sin(p * Math.PI * 2 * 2) }), { ease: E.linear });
             await GB.tween(600, (e) => { g.setAttribute('opacity', e); man.place(x, y + (1 - e) * 20, s, flip); }, { ease: E.out });
             const end = performance.now() + GB.cfg.hiddenManEvery * 1000;
-            while (performance.now() < end) {
-                await GB.sleep(rand(3500, 8000));
+            while (performance.now() < end && !GB.transition) {
+                await wait(rand(3500, 8000));
+                if (GB.transition) break;
                 await wave(1400);
                 man.pose();
             }
+            man.pose();
             await GB.tween(500, (e) => g.setAttribute('opacity', 1 - e), { ease: E.linear });
         }
     };

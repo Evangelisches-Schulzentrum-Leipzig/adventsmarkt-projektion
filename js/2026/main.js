@@ -39,9 +39,13 @@
     }
 
     // ---------- load ----------
-    async function loadSvg() {
-        const text = window.GB_SVG || await fetch('assets/img/gingerbread26.svg').then((r) => r.text());
-        return new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+    // Over http the SVG files are fetched (hand edits show up on reload); from file:// the embedded copies (js/2026/svgs.js) are used.
+    async function loadSvg(file, embedded) {
+        let text = null;
+        if (location.protocol.startsWith('http')) {
+            try { const r = await fetch(file, { cache: 'no-cache' }); if (r.ok) text = await r.text(); } catch (e) { /* fall back */ }
+        }
+        return new DOMParser().parseFromString(text || embedded, 'image/svg+xml').documentElement;
     }
 
     let pieces = [], candy = [], icing = [], frost = [], meds = [], flakes = [], candyCenters = [], icingPts = [];
@@ -54,7 +58,7 @@
         frost = q('#frost .frost');
         meds = q('.med').map((g) => ({ g, spin: g.querySelector('.med-spin'), face: g.querySelector('.med-face'), txt: g.querySelector('.med-txt'), cx: +g.dataset.cx, cy: +g.dataset.cy, a: Math.random() * 360, s: 0 }));
         GB.windows = q('.win').map((g) => ({
-            g, lit: g.querySelector('.lit'), tintEl: g.querySelector('.tint'), slot: g.querySelector('.slot'),
+            g, lit: g.querySelector('.lit'), mull: g.querySelector('.mull'), tintEl: g.querySelector('.tint'), slot: g.querySelector('.slot'),
             upper: g.classList.contains('upper'), cx: +g.dataset.cx, bottom: +g.dataset.bottom, w: +g.dataset.w, h: +g.dataset.h, x: +g.dataset.x, y: +g.dataset.y,
             level: 0, cur: 0, tintColor: '#37e05a', tintShown: '', tintA: 0, tintCur: 0, ph: Math.random() * 100, sp: rand(.7, 1.3)
         }));
@@ -72,7 +76,7 @@
         GB.root.querySelector('#pearls').setAttribute('opacity', 0);
         candy.forEach((c) => { c.style.transform = 'scale(0)'; });
         meds.forEach((m) => { m.s = 0; GB.tf(m.g, m.cx, m.cy, 0, .001); });
-        GB.windows.forEach((w) => { w.level = 0; w.cur = 0; });
+        GB.windows.forEach((w) => { w.level = 0; w.cur = 0; w.mull.setAttribute('opacity', 0); });
     }
 
     async function intro() {
@@ -93,6 +97,7 @@
             GB.stagger(icing, { each: 16, dur: 800, order: icRank, delay: 1400 }, (p, e) => { p.style.strokeDashoffset = 1 - e; }),
             GB.stagger(frost, { each: 380, dur: 1100, delay: 2800, ease: E.out }, (f, e) => { f.style.transform = `scaleY(${e})`; }),
             (async () => { await GB.sleep(3600); GB.windows.forEach((w, i) => setTimeout(() => { w.level = 1; }, i * 220 + Math.random() * 150)); })(),
+            GB.tween(1500, (e) => GB.windows.forEach((w) => w.mull.setAttribute('opacity', e)), { delay: 3400 }),
             GB.tween(1200, (e) => pearls.setAttribute('opacity', e), { delay: 4300 }),
             GB.stagger(candy, { each: 2.4, dur: 520, order: cRank, delay: 4500, ease: E.back }, (c, e) => { c.style.transform = e >= 1 ? '' : `scale(${Math.max(e, 0)})`; }),
             GB.stagger(meds, { each: 160, dur: 800, delay: 5600, ease: E.back }, (m, e) => { m.s = e; GB.tf(m.g, m.cx, m.cy, 0, Math.max(e, .001)); })
@@ -292,8 +297,7 @@
         'Lebkuchenhaus 2026 – Tasten',
         '1 Gucken & Winken   2 Läufer      3 Abbeißen',
         '4 Schlitten         5 Fenster     6 Bonbonregen',
-        '7 Hexe              8 Santa-Beine 9 Schneemann',
-        '0 Maus              F Feuerwerk 35',
+        '7 Santa-Beine       8 Schneemann  9 Maus',
         'W Frohe Weihnachten  J Jubiläum    P Farbwechsel',
         'Leertaste Szene überspringen   R neu backen',
         'E Auto-Eggs an/aus  X Abbrechen    D Debug   H Hilfe',
@@ -336,7 +340,8 @@
     // ---------- go ----------
     (async () => {
         const holder = document.getElementById('svg-con');
-        const svg = await loadSvg();
+        const svg = await loadSvg('assets/img/gingerbread26.svg', window.GB_SVG);
+        GB.elementsDoc = await loadSvg('assets/img/elements26.svg', window.GB_ELEMENTS);
         holder.appendChild(svg);
         GB.root = svg;
         GB.layers = { actors: svg.querySelector('#actors'), snow: svg.querySelector('#snow'), greeters: svg.querySelector('#greeters') };

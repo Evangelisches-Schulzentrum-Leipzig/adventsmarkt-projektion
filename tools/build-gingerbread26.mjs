@@ -1,5 +1,6 @@
 // Generates assets/img/gingerbread26.svg from the 2026 outline (assets/img/outline26.svg)
-// and the gingerbread man artwork. Run: node tools/build-gingerbread26.mjs
+// and the hand-editable elements sheet. Run: node tools/build-gingerbread26.mjs
+// NOTE: this overwrites assets/img/gingerbread26.svg. If you edited that file by hand, run tools/embed-svgs.mjs instead.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -168,8 +169,10 @@ function windowSvg(p, id, isUpper, n) {
 <g clip-path="url(#clip-${id})">
 <g class="lit"><path class="glow" d="${p.d}" fill="url(#g-glow)"/><path class="tint" d="${p.d}" fill="#37e05a" opacity="0"/>${shine}<g class="deco">${deco}</g></g>
 <g class="slot" transform="translate(${f(cx)} ${f(bottom)})"></g>
+<g class="mull">
 <path d="${mull}" fill="none" stroke="#5a2a10" stroke-width="8" stroke-linecap="round" opacity=".45" transform="translate(1.5 2.2)"/>
 <path d="${mull}" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/>
+</g>
 </g></g>`;
 }
 
@@ -200,15 +203,21 @@ let friezeCandy = '';
 for (let x = 62; x < 1470; x += 29) friezeCandy += smartie(x, lerp(friezeTop(x), friezeBot(x), .56), 10.5);
 
 let archCandy = '', sidePearls = '', keyCandy = '';
+// Arch geometry is taken from the arch-ring pieces of each window (they are not concentric with the glass)
+const ringPieces = GROUPS.archRing.map((i) => pieces[i]);
 upper.forEach((p) => {
-    const { x, y, w, h, cx } = p.bb;
-    const R = w / 2, cy = y + R, Rr = R + 9.5;
+    const { x, y, w, h, cx: wcx } = p.bb;
+    const mine = ringPieces.filter((r) => Math.abs(r.bb.cx - wcx) < 125);
+    const x0 = Math.min(...mine.map((r) => r.bb.x)), x1 = Math.max(...mine.map((r) => r.bb.x + r.bb.w));
+    const top = Math.min(...mine.map((r) => r.bb.y));
+    const Ro = (x1 - x0) / 2, cx = (x0 + x1) / 2, cy = top + Ro;
+    const Rr = Ro - 10; // middle of the outer ring band
     const n = Math.round((Math.PI * Rr) / 20.5);
     for (let k = 0; k <= n; k++) {
         const th = Math.PI + (Math.PI * k) / n;
         archCandy += smartie(cx + Math.cos(th) * Rr, cy + Math.sin(th) * Rr, 6.2);
     }
-    sidePearls += pearls(`M${f(x - 9)} ${f(cy + 8)}V${f(y + h - 6)}M${f(x + w + 9)} ${f(cy + 8)}V${f(y + h - 6)}`, 5, 12);
+    sidePearls += pearls(`M${f(x - 8)} ${f(cy + 6)}V${f(y + h - 6)}M${f(x + w + 6)} ${f(cy + 6)}V${f(y + h - 6)}`, 5, 12);
 });
 GROUPS.keystone.forEach((i) => { const b = pieces[i].bb; keyCandy += gumdrop(b.cx, b.y + b.h * .62, 10); });
 
@@ -237,7 +246,7 @@ const plate = `M62 ${f(friezeTop(62) + 8)}L1476 ${f(friezeTop(1476) + 8)}L1476 $
 const midLine = (x) => lerp(friezeTop(x), friezeBot(x), .5);
 const textAngle = Math.atan2(midLine(1476) - midLine(62), 1476 - 62) * 180 / Math.PI;
 
-// ---------- gingerbread man artwork -> symbol ----------
+// ---------- original gingerbread man artwork -> symbol (greeters in the anniversary scene) ----------
 let gmSymbol = '';
 {
     let g = fs.readFileSync(img('gingerbread-man.svg'), 'utf8');
@@ -308,6 +317,5 @@ ${frostSvg}
 `;
 
 fs.writeFileSync(img('gingerbread26.svg'), svg);
-// Same markup as a script, so the page also works when opened from file:// (no fetch needed)
-fs.writeFileSync(path.join(root, 'js', '2026', 'gingerbread26.svg.js'), `window.GB_SVG = ${JSON.stringify(svg)};\n`);
 console.log('gingerbread26.svg written:', (svg.length / 1024).toFixed(0), 'KB;', 'upper', upper.length, 'lower', lower.length, 'text angle', f(textAngle));
+await import('./embed-svgs.mjs');

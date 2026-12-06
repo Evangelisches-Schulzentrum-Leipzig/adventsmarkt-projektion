@@ -10,12 +10,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 class FakeEl {
     constructor(tag) { this.tag = tag; this.attrs = {}; this.children = []; this.style = { setProperty() {} }; this.dataset = {}; this.parentNode = null; this.textContent = ''; this.innerHTML = ''; }
     setAttribute(k, v) { this.attrs[k] = v; }
-    getAttribute(k) { return this.attrs[k]; }
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : (k === 'data-pivot' ? '0 0' : null); }
     removeAttribute(k) { delete this.attrs[k]; }
     appendChild(c) { c.parentNode = this; this.children.push(c); return c; }
     insertBefore(c) { return this.appendChild(c); }
     remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter((x) => x !== this); this.parentNode = null; }
     getBBox() { return { x: 0, y: 0, width: 60, height: 24 }; }
+    querySelector() { return new FakeEl('part'); }
+    querySelectorAll() { return Array.from({ length: 4 }, () => new FakeEl('part')); }
 }
 
 const errors = [];
@@ -30,6 +32,7 @@ vm.createContext(sandbox);
 for (const f of ['core', 'actors', 'eggs']) vm.runInContext(fs.readFileSync(path.join(root, 'js', '2026', `${f}.js`), 'utf8'), sandbox, { filename: `${f}.js` });
 
 const GB = sandbox.GB;
+GB.tpl = (id, parent) => parent.appendChild(new FakeEl('tpl')); // artwork templates are not needed for the logic test
 GB.root = new FakeEl('svg');
 GB.layers = { actors: new FakeEl('g'), snow: new FakeEl('g'), greeters: new FakeEl('g') };
 GB.palette = GB.palettes[0];
