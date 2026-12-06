@@ -1,4 +1,4 @@
-// Generates assets/img/gingerbread26.svg from the 2026 outline (assets/img/outline26.svg)
+﻿// Generates assets/img/gingerbread26.svg from the 2026 outline (assets/img/outline26.svg)
 // and the hand-editable elements sheet. Run: node tools/build-gingerbread26.mjs
 // NOTE: this overwrites assets/img/gingerbread26.svg. If you edited that file by hand, run tools/embed-svgs.mjs instead.
 import fs from 'node:fs';
@@ -382,7 +382,7 @@ let texDefs = '', texBody = '';
 }
 // tone variants of the same tile: plain wall, lighter trim fields, darker mouldings, deep plinth, pale icing-like parts
 const TEX = (id, over, a) => `<pattern id="${id}" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(${TEX_SCALE})"><rect width="1024" height="1024" fill="url(#tx-tile)"/>${over ? `<rect width="1024" height="1024" fill="${over}" opacity="${a}"/>` : ''}</pattern>`;
-const TEX_SCALE = .8;
+const TEX_SCALE = .3;
 
 // ---------- assemble ----------
 const style = `
@@ -407,7 +407,7 @@ const svg = `<svg id="gb26" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" f
 <style>${style}</style>
 <defs>
 ${texDefs}
-<pattern id="tx-tile" width="1024" height="1024" patternUnits="userSpaceOnUse"><g style="isolation:isolate">${texBody}</g></pattern>
+<pattern id="tx-tile" width="1024" height="1024" patternUnits="userSpaceOnUse"><image href="assets/img/gingerbread-tile.png" width="1024" height="1024"/></pattern>
 ${TEX('g-tex', '#ffd9a0', .12)}
 ${TEX('g-tex-light', '#ffd9a0', .22)}
 ${TEX('g-tex-pale', '#fff0d8', .55)}

@@ -17,93 +17,12 @@
 #gb26 .plate-txt{font-family:'Archivo Black',sans-serif;font-size:42px;letter-spacing:3px;text-anchor:middle;fill:var(--k0)}
 </style>
 <defs>
-
-    <!-- Soft blotchy browning (dark) -->
-    <filter id="tx-mottleDark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="4" seed="2" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 .55  0 0 0 0 .27  0 0 0 0 .06  1.5 0 0 0 -.5"/>
-    </filter>
-
-    <!-- Soft blotchy pale patches (lighter, sugary areas) -->
-    <filter id="tx-mottleLight" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.008" numOctaves="3" seed="19" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 .98  0 0 0 0 .60  0 0 0 0 .26  1.2 0 0 0 -.55"/>
-    </filter>
-
-    <!-- Dough drag marks: noise stretched along one axis (rotated by the group) -->
-    <filter id="tx-streaks" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.010 0.12" numOctaves="3" seed="8"/>
-      <feColorMatrix values="0 0 0 0 .30  0 0 0 0 .17  0 0 0 0 .08  0 0 0 0 0  4 0 0 0 -2.0"/>
-    </filter>
-
-    <!-- Crumbly relief: noise used as a height map, lit from the top-left -->
-    <filter id="tx-relief" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.08" numOctaves="5" seed="3" stitchTiles="stitch" result="n"/>
-      <feDiffuseLighting in="n" surfaceScale="3.6" diffuseConstant="1" lighting-color="#ffffff">
-        <feDistantLight azimuth="225" elevation="36"/>
-      </feDiffuseLighting>
-    </filter>
-
-    <!-- Fine relief for small crumbs -->
-    <filter id="tx-reliefFine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="3" seed="14" stitchTiles="stitch" result="n"/>
-      <feDiffuseLighting in="n" surfaceScale="1.8" diffuseConstant="1" lighting-color="#ffffff">
-        <feDistantLight azimuth="225" elevation="38"/>
-      </feDiffuseLighting>
-    </filter>
-
-    <!-- Light sugary crumb specks -->
-    <filter id="tx-crumbs" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.2" numOctaves="3" seed="4" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 1  0 0 0 0 .66  0 0 0 0 .36  9 0 0 0 -5.6"/>
-    </filter>
-
-    <!-- Tiny dark pores -->
-    <filter id="tx-pores" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="11" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .09  0 0 0 0 .02  17 0 0 0 -13.2"/>
-    </filter>
-
-    <!-- Fine grain -->
-    <filter id="tx-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
-
-    
-
-    
-  
-<pattern id="tx-tile" width="1024" height="1024" patternUnits="userSpaceOnUse"><g style="isolation:isolate">
-    
-    <rect width="1024" height="1024" fill="#c5772f"/>
-
-    
-    <rect width="1024" height="1024" filter="url(#tx-mottleDark)" style="mix-blend-mode:multiply"/>
-    <rect width="1024" height="1024" filter="url(#tx-mottleLight)" opacity=".25" style="mix-blend-mode:screen"/>
-
-    
-    <g transform="rotate(-35 512 512)">
-      <rect x="-500" y="-500" width="2024" height="2024" filter="url(#tx-streaks)" opacity=".5" style="mix-blend-mode:multiply"/>
-    </g>
-
-    
-    <rect width="1024" height="1024" filter="url(#tx-relief)" opacity=".65" style="mix-blend-mode:overlay"/>
-    <rect width="1024" height="1024" filter="url(#tx-reliefFine)" opacity=".5" style="mix-blend-mode:overlay"/>
-
-    
-    <rect width="1024" height="1024" filter="url(#tx-crumbs)" opacity=".55" style="mix-blend-mode:soft-light"/>
-    <rect width="1024" height="1024" filter="url(#tx-pores)" opacity=".85"/>
-    <rect width="1024" height="1024" filter="url(#tx-grain)" opacity=".18" style="mix-blend-mode:soft-light"/>
-
-    
-    
-  </g></pattern>
-<pattern id="g-tex" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#ffd9a0" opacity="0.12"/></pattern>
-<pattern id="g-tex-light" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#ffd9a0" opacity="0.22"/></pattern>
-<pattern id="g-tex-pale" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#fff0d8" opacity="0.55"/></pattern>
-<pattern id="g-tex-dark" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#4a2008" opacity="0.3"/></pattern>
-<pattern id="g-tex-deep" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#2e1204" opacity="0.5"/></pattern>
+<pattern id="tx-tile" width="1024" height="1024" patternUnits="userSpaceOnUse"><image href="assets/img/gingerbread-tile.png" width="1024" height="1024"/></pattern>
+<pattern id="g-tex" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.2)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#ffd9a0" opacity="0.12"/></pattern>
+<pattern id="g-tex-light" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.2)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#ffd9a0" opacity="0.22"/></pattern>
+<pattern id="g-tex-pale" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.2)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#fff0d8" opacity="0.55"/></pattern>
+<pattern id="g-tex-dark" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.2)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#4a2008" opacity="0.3"/></pattern>
+<pattern id="g-tex-deep" width="1024" height="1024" patternUnits="userSpaceOnUse" patternTransform="scale(0.2)"><rect width="1024" height="1024" fill="url(#tx-tile)"/><rect width="1024" height="1024" fill="#2e1204" opacity="0.5"/></pattern>
 <pattern id="g-cane" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="34" height="34" fill="#fff3e4"/><rect width="17" height="34" style="fill:var(--k0)"/></pattern>
 <pattern id="g-cane-v" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="16" height="16" fill="#fff3e4"/><rect width="8" height="16" style="fill:var(--k0)"/></pattern>
 <clipPath id="clip-greeters"><rect x="0" y="0" width="1538" height="822"/></clipPath>
